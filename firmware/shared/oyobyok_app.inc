@@ -1084,6 +1084,7 @@ static void app_nav(int nav,int shift){
 static int app_init(const char* repos_root,const char* cfg_root){
     snprintf(appReposRoot,sizeof appReposRoot,"%s",repos_root);
     prefs_load();
+    if(s_set_contrast) s_set_contrast(s_contrast);
     if(s_set_kblayout) s_set_kblayout(s_kbLayout);
     git_configure(cfg_root,repos_root);
     curmenu=M_MAIN; selByMenu[M_MAIN&127]=0; screen=SCR_MENU;
