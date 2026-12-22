@@ -1,5 +1,5 @@
 diff --git a/components/esp_hid/src/nimble_hidh.c b/components/esp_hid/src/nimble_hidh.c
-index 134baca8895..0fab6b1ec5b 100644
+index 134baca8895..53c6a3e69e3 100644
 --- a/components/esp_hid/src/nimble_hidh.c
 +++ b/components/esp_hid/src/nimble_hidh.c
 @@ -45,10 +45,18 @@ static int services_discovered;
@@ -80,7 +80,21 @@ index 134baca8895..0fab6b1ec5b 100644
      }
      dcount = services_discovered; /* fatal if services are more than 10 */
  
-@@ -352,8 +390,9 @@ static void read_device_services(esp_hidh_dev_t *dev)
+@@ -331,6 +369,13 @@ static void read_device_services(esp_hidh_dev_t *dev)
+             return;
+         }
+ 
++        // OYOBYOK: default protocol mode to report (default for HID devices)
++        // fixes problems with some wireless keyboards (i.e. running ZMK firmware)
++        // still allows keyboards to override this default
++        for (uint8_t i = 0; i < dev->config.report_maps_len; i++) {
++            dev->protocol_mode[i] = ESP_HID_PROTOCOL_MODE_REPORT;
++        }
++
+         /* read characteristic value may fail, so we should init report maps */
+         memset(dev->config.report_maps, 0, dev->config.report_maps_len * sizeof(esp_hid_raw_report_map_t));
+ 
+@@ -352,8 +397,9 @@ static void read_device_services(esp_hidh_dev_t *dev)
                                           service_result[s].end_handle, chr_disced, char_result);
              WAIT_CB();
              if (status != 0) {
@@ -92,7 +106,7 @@ index 134baca8895..0fab6b1ec5b 100644
              }
              ccount = chrs_discovered;
              if (rc == ESP_OK) {
-@@ -466,8 +505,9 @@ static void read_device_services(esp_hidh_dev_t *dev)
+@@ -466,8 +512,9 @@ static void read_device_services(esp_hidh_dev_t *dev)
                                                   chr_end_handle, desc_disced, descr_result);
                      WAIT_CB();
                      if (status != 0) {
@@ -104,7 +118,7 @@ index 134baca8895..0fab6b1ec5b 100644
                      }
                      dcount = dscs_discovered;
                      if (rc == ESP_OK) {
-@@ -651,8 +691,15 @@ esp_hidh_gattc_event_handler(struct ble_gap_event *event, void *arg)
+@@ -651,8 +698,15 @@ esp_hidh_gattc_event_handler(struct ble_gap_event *event, void *arg)
              rc = ble_gap_conn_find(event->connect.conn_handle, &desc);
              assert(rc == 0);
              dev = esp_hidh_dev_get_by_bda(desc.peer_ota_addr.val);
@@ -120,7 +134,7 @@ index 134baca8895..0fab6b1ec5b 100644
              }
              dev->status = -1; // set to not found and clear if HID service is found
              dev->ble.conn_id = event->connect.conn_handle;
-@@ -670,9 +717,15 @@ esp_hidh_gattc_event_handler(struct ble_gap_event *event, void *arg)
+@@ -670,9 +724,15 @@ esp_hidh_gattc_event_handler(struct ble_gap_event *event, void *arg)
          } else {
              MODLOG_DFLT(ERROR, "Error: Connection failed; status=%d\n",
                          event->connect.status);
@@ -139,7 +153,7 @@ index 134baca8895..0fab6b1ec5b 100644
          }
          return 0;
  
-@@ -931,7 +984,17 @@ esp_hidh_dev_t *esp_ble_hidh_dev_open(uint8_t *bda, uint8_t address_type)
+@@ -931,7 +991,17 @@ esp_hidh_dev_t *esp_ble_hidh_dev_open(uint8_t *bda, uint8_t address_type)
      memcpy(addr.val, bda, sizeof(addr.val));
      addr.type = address_type;
  
@@ -158,7 +172,7 @@ index 134baca8895..0fab6b1ec5b 100644
      if (ret) {
          esp_hidh_dev_free_inner(dev);
          ESP_LOGE(TAG, "esp_ble_gattc_open failed: %d", ret);
-@@ -939,12 +1002,24 @@ esp_hidh_dev_t *esp_ble_hidh_dev_open(uint8_t *bda, uint8_t address_type)
+@@ -939,12 +1009,24 @@ esp_hidh_dev_t *esp_ble_hidh_dev_open(uint8_t *bda, uint8_t address_type)
      }
      WAIT_CB();
      if (dev->ble.conn_id < 0) {
@@ -183,7 +197,7 @@ index 134baca8895..0fab6b1ec5b 100644
      dev->close = esp_ble_hidh_dev_close;
      dev->report_write = esp_ble_hidh_dev_report_write;
      dev->report_read = esp_ble_hidh_dev_report_read;
-@@ -953,6 +1028,26 @@ esp_hidh_dev_t *esp_ble_hidh_dev_open(uint8_t *bda, uint8_t address_type)
+@@ -953,6 +1035,26 @@ esp_hidh_dev_t *esp_ble_hidh_dev_open(uint8_t *bda, uint8_t address_type)
      /* perform service discovery and fill the report maps */
      read_device_services(dev);
  
