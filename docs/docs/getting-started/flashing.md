@@ -7,6 +7,16 @@ title: Flashing
 
 This is the long version. Please read it once before you plug anything in. The device has been flashed and recovered many times while writing this firmware, and every one of the notes below was earned.
 
+:::danger[Check Your Stock Version First]
+
+The official BYOK firmware v1.3.0 burns an eFuse the first time it boots, and that permanently turns off USB download mode on the chip. Everything on this page flashes over USB, so a device that has already taken that update cannot be flashed this way, and an eFuse cannot be undone.
+
+- **If you have not updated yet:** Flash OYOBYOK, or at least take the backup below, before you accept a stock update.
+- **If you are already on OYOBYOK:** You are fine. Do not install the official v1.3.0 update or anything later if you want to keep flashing over USB. Restoring your own older backup is safe.
+- **If you have already updated:** The steps below will not work. Installing from the SD card has not been worked out yet; follow [issue 4](https://github.com/DimwitLabs/OYOBYOK/issues/4).
+
+:::
+
 ## What You Need
 
 - A BYOK. This firmware was written against a model B01 from the early batch. Other revisions may differ in pins; see [Hardware](../reference/hardware).
