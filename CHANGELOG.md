@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-28
+
+### Fixed
+
+- Keyboards running ZMK, and others that do not expose a HID protocol mode, now type after pairing. Thanks to @rudism ([#3](https://github.com/DimwitLabs/OYOBYOK/pull/3)).
+- The saved contrast is applied at startup instead of only after opening `Settings` > `Contrast`. Thanks to @rudism ([#3](https://github.com/DimwitLabs/OYOBYOK/pull/3)).
+
 ## [1.1.0] - 2026-09-17
 
 ### Added
